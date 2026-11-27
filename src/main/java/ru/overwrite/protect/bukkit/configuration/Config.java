@@ -48,8 +48,9 @@ public final class Config {
                 continue;
             }
             if (this.encryptionSettings.autoEncryptPasswords()) {
-                if (data.getString(nick + ".pass") != null) {
-                    String encryptedPas = Utils.encryptPassword(data.getString(nick + ".pass"), Utils.generateSalt(this.encryptionSettings.saltLength()), this.encryptionSettings.encryptMethods());
+                String plainPassword = data.getString(nick + ".pass");
+                if (plainPassword != null) {
+                    String encryptedPas = Utils.encryptPassword(plainPassword, Utils.generateSalt(this.encryptionSettings.saltLength()), this.encryptionSettings.encryptMethods());
                     data.set(nick + ".encrypted-pass", encryptedPas);
                     data.set(nick + ".pass", null);
                     perPlayerPasswords.put(playerNick, encryptedPas);
