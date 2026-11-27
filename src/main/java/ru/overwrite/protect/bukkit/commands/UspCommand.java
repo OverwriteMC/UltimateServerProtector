@@ -97,7 +97,7 @@ public final class UspCommand implements TabExecutor {
             sender.sendMessage(uspMessages.otherDisabled());
             return;
         }
-        sendCmdMessage(sender, uspMessages.setPassUsage(), label, "setpass");
+        sendCmdMessage(sender, uspMessages.usageSetPass(), label, "setpass");
         sendCmdMessage(sender, uspMessages.usageRemPass(), label, "rempass");
         sendCmdMessage(sender, uspMessages.usageAddOp(), label, "addop");
         sendCmdMessage(sender, uspMessages.usageRemOp(), label, "remop");
