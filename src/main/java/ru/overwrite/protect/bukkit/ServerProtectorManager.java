@@ -21,6 +21,7 @@ import ru.overwrite.protect.bukkit.color.ColorizerProvider;
 import ru.overwrite.protect.bukkit.commands.PasCommand;
 import ru.overwrite.protect.bukkit.commands.UspCommand;
 import ru.overwrite.protect.bukkit.configuration.Config;
+import ru.overwrite.protect.bukkit.configuration.data.MessageSettings;
 import ru.overwrite.protect.bukkit.configuration.data.SecureSettings;
 import ru.overwrite.protect.bukkit.configuration.data.SystemMessages;
 import ru.overwrite.protect.bukkit.listeners.*;
@@ -193,12 +194,11 @@ public class ServerProtectorManager extends JavaPlugin {
         pluginConfig.loadUspMessages(messageFile);
         pluginConfig.loadLogFormats(messageFile);
         pluginConfig.loadSystemMessages(messageFile);
-        final ConfigurationSection messageSettings = config.getConfigurationSection("message-settings");
-        if (messageSettings.getBoolean("send-titles")) {
+        final MessageSettings messageSettings = pluginConfig.getMessageSettings();
+        if (messageSettings.sendTitle()) {
             pluginConfig.loadTitleMessages(messageFile);
         }
-        if (messageSettings.getBoolean("enable-broadcasts")
-                || messageSettings.getBoolean("enable-console-broadcasts")) {
+        if (messageSettings.enableBroadcasts() || messageSettings.enableConsoleBroadcasts()) {
             pluginConfig.loadBroadcastMessages(messageFile);
         }
     }
