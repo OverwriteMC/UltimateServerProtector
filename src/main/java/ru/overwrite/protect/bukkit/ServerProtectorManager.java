@@ -379,13 +379,18 @@ public class ServerProtectorManager extends JavaPlugin {
 
         Class<?> callingClass = walker.walk(frames -> frames
                 .skip(2)
-                .findFirst()
                 .map(StackWalker.StackFrame::getDeclaringClass)
+                .dropWhile(type -> type == ServerProtectorAPI.class)
+                .findFirst()
                 .orElse(null)
         );
+        if (callingClass == null) {
+            return false;
+        }
         String className = callingClass.getName();
 
-        if (className.startsWith("ru.overwrite.protect.bukkit")) {
+        if (callingClass.getClassLoader() == getClassLoader()
+                && className.startsWith("ru.overwrite.protect.bukkit.")) {
             return true;
         }
         List<String> allowedAuthApiCallsPackages = pluginConfig.getApiSettings().allowedAuthApiCallsPackages();
@@ -395,7 +400,8 @@ public class ServerProtectorManager extends JavaPlugin {
         }
         for (int i = 0; i < allowedAuthApiCallsPackages.size(); i++) {
             String allowed = allowedAuthApiCallsPackages.get(i);
-            if (className.startsWith(allowed)) {
+            if (!allowed.isEmpty() && (className.equals(allowed)
+                    || className.startsWith(allowed.endsWith(".") ? allowed : allowed + "."))) {
                 return true;
             }
         }
