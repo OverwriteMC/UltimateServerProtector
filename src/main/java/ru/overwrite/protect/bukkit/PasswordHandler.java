@@ -134,9 +134,7 @@ public final class PasswordHandler {
         if (pluginConfig.getSoundSettings().enableSounds()) {
             Utils.sendSound(pluginConfig.getSoundSettings().onPasCorrect(), player);
         }
-        if (pluginConfig.getEffectSettings().enableEffects()) {
-            playerManager.removeEffects(player);
-        }
+        playerManager.removeEffects(player);
         playerManager.showPlayer(player);
         if (pluginConfig.getSessionSettings().sessionTimeEnabled()) {
             plugin.getRunner().runDelayedAsync(() -> {

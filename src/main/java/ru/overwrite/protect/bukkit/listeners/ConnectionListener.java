@@ -106,8 +106,8 @@ public class ConnectionListener implements Listener {
 
     private void handlePlayerLeave(Player player) {
         String playerName = player.getName();
+        playerManager.removeEffects(player);
         if (api.isCaptured(player)) {
-            playerManager.removeEffects(player);
             if (pluginConfig.getPunishSettings().enableRejoin()) {
                 handleRejoin(playerName);
             }

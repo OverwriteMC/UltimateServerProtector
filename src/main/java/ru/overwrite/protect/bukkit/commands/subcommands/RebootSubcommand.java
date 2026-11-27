@@ -17,6 +17,7 @@ public class RebootSubcommand extends AbstractSubCommand {
         plugin.reloadConfigs(newConfig);
         plugin.getPerPlayerTime().clear();
         api.clearCaptured();
+        plugin.getPlayerManager().resetEffects();
         api.clearSaved();
         api.clearSessions();
         plugin.getPlayerManager().clearBossBars();

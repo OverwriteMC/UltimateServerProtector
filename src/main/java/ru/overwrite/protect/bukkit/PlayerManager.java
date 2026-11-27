@@ -7,7 +7,9 @@ import org.bukkit.potion.PotionEffect;
 import ru.overwrite.protect.bukkit.configuration.Config;
 import ru.overwrite.protect.bukkit.configuration.data.BlockingSettings;
 import ru.overwrite.protect.bukkit.configuration.data.BossbarSettings;
+import ru.overwrite.protect.bukkit.configuration.data.EffectSettings;
 import ru.overwrite.protect.bukkit.task.runner.Runner;
+import ru.overwrite.protect.bukkit.utils.Utils;
 
 import java.util.Collection;
 import java.util.IdentityHashMap;
@@ -30,28 +32,46 @@ public class PlayerManager {
     }
 
     public void giveEffects(Player player) {
-        runner.runPlayer(() -> {
-            Collection<PotionEffect> effects = player.getActivePotionEffects();
-            if (!effects.isEmpty()) {
-                oldEffects.put(player.getName(), effects);
-            }
-            player.addPotionEffects(config.getEffectSettings().effects());
-        }, player);
+        runner.runPlayer(() -> giveEffectsIfCaptured(player), player);
+    }
+
+    private void giveEffectsIfCaptured(Player player) {
+        EffectSettings settings = config.getEffectSettings();
+        if (!settings.enableEffects() || settings.effects().isEmpty() || Bukkit.getPlayer(player.getUniqueId()) != player
+                || !plugin.getApi().isCaptured(player)) {
+            return;
+        }
+        String playerName = player.getName();
+        if (!oldEffects.containsKey(playerName)) {
+            oldEffects.put(playerName, player.getActivePotionEffects());
+        }
+        player.addPotionEffects(settings.effects());
     }
 
     public void removeEffects(Player player) {
-        runner.runPlayer(() -> {
-            for (PotionEffect effect : player.getActivePotionEffects()) {
-                player.removePotionEffect(effect.getType());
+        if (Utils.FOLIA ? !Bukkit.isOwnedByCurrentRegion(player) : !Bukkit.isPrimaryThread()) {
+            runner.runPlayer(() -> removeEffects(player), player);
+            return;
+        }
+        Collection<PotionEffect> effects = oldEffects.remove(player.getName());
+        if (effects == null) {
+            return;
+        }
+        for (PotionEffect effect : player.getActivePotionEffects()) {
+            player.removePotionEffect(effect.getType());
+        }
+        player.addPotionEffects(effects);
+    }
+
+    public void resetEffects() {
+        for (Player player : Bukkit.getOnlinePlayers()) {
+            if (oldEffects.containsKey(player.getName())) {
+                runner.runPlayer(() -> {
+                    removeEffects(player);
+                    giveEffectsIfCaptured(player);
+                }, player);
             }
-            if (oldEffects.isEmpty()) {
-                return;
-            }
-            Collection<PotionEffect> effects = oldEffects.remove(player.getName());
-            if (effects != null) {
-                player.addPotionEffects(effects);
-            }
-        }, player);
+        }
     }
 
     public void applyHide(Player player) {
