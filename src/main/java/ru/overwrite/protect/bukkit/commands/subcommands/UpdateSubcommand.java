@@ -32,7 +32,7 @@ public class UpdateSubcommand extends AbstractSubCommand {
 
             String currentVersion = plugin.getDescription().getVersion();
 
-            if (currentVersion.equals(version)) {
+            if (!Utils.isNewerVersion(currentVersion, version)) {
                 sender.sendMessage(systemMessages.updateLatest());
             } else {
                 String currentJarName = new File(plugin.getClass().getProtectionDomain().getCodeSource().getLocation().getPath()).getName();

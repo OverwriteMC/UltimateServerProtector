@@ -9,6 +9,7 @@ import ru.overwrite.protect.bukkit.ServerProtectorManager;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
+import java.lang.module.ModuleDescriptor.Version;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
@@ -80,13 +81,17 @@ public class Utils {
     public void checkUpdates(ServerProtectorManager plugin, Consumer<String> consumer) {
         plugin.getRunner().runDelayedAsync(() -> {
             try (BufferedReader reader = new BufferedReader(new InputStreamReader(
-                    new URL("https://raw.githubusercontent.com/OverwriteMC/UltimateServerProtector/master/VERSION")
-                            .openStream()))) {
+                    new URL("https://raw.githubusercontent.com/OverwriteMC/UltimateServerProtector/main/VERSION")
+                            .openStream(), StandardCharsets.UTF_8))) {
                 consumer.accept(reader.readLine().trim());
-            } catch (IOException ex) {
+            } catch (IOException | IllegalArgumentException ex) {
                 plugin.getPluginLogger().warn("Unable to check for updates: " + ex.getMessage());
             }
         }, 10);
+    }
+
+    public boolean isNewerVersion(String currentVersion, String remoteVersion) {
+        return Version.parse(remoteVersion).compareTo(Version.parse(currentVersion)) > 0;
     }
 
     public String encryptPassword(String password, String salt, List<String> hashTypes) {

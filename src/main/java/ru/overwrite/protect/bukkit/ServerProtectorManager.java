@@ -279,7 +279,7 @@ public class ServerProtectorManager extends JavaPlugin {
         Utils.checkUpdates(this, version -> {
             SystemMessages systemMessages = pluginConfig.getSystemMessages();
             pluginLogger.info(systemMessages.baselineDefault());
-            if (getDescription().getVersion().equals(version)) {
+            if (!Utils.isNewerVersion(getDescription().getVersion(), version)) {
                 pluginLogger.info(systemMessages.updateLatest());
             } else {
                 pluginLogger.info(systemMessages.updateOutdated1());
